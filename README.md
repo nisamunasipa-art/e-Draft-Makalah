@@ -7,12 +7,15 @@ Pembeli memasukkan kode akses, membuat makalah, lalu mengunduh Word/PDF. Penjual
 2. **Hosting** yang menjalankan Docker atau Node.js 22.13+ dan punya **penyimpanan permanen** (Railway, Render, atau VPS). Hosting statis dan serverless seperti Vercel tidak cocok, karena kode akses disimpan di satu file database.
 3. **Domain** (opsional).
 
-## Pasang
-1. Unggah folder ini ke repositori GitHub, lalu sambungkan ke hosting. `Dockerfile` dikenali otomatis.
-2. Tambahkan volume/disk di `/data`. Tanpa ini semua kode akses hilang setiap pembaruan.
-3. Isi variabel: `ANTHROPIC_API_KEY`, `ADMIN_SANDI` (minimal 10 karakter), dan `PROXY=1`. Variabel lain ada di `.env.contoh`.
-4. Buka `/admin`, isi nama toko, nomor WhatsApp, paket, dan harga.
-5. Buat satu kode untuk diri sendiri dan buat 3-5 makalah percobaan **sebelum menentukan harga**.
+## Pasang di Railway
+1. Masuk ke https://railway.com dengan akun GitHub, buat project baru dari repositori ini. `Dockerfile` dikenali otomatis. Pemasangan pertama akan gagal sampai langkah 2 dan 3 selesai.
+2. Tambahkan **volume** ke service ini dengan mount path `/data`. Tanpa volume, server sengaja tidak mau menyala supaya kode akses tidak hilang.
+3. Di **Variables**, isi `ANTHROPIC_API_KEY` dan `ADMIN_SANDI` (minimal 10 karakter), lalu terapkan (Deploy).
+4. Di **Settings > Networking**, buat domain publik (Generate Domain).
+5. Buka `/admin`, isi nama toko, nomor WhatsApp, paket, dan harga.
+6. Buat satu kode untuk diri sendiri dan buat 3-5 makalah percobaan **sebelum menentukan harga**.
+
+Di Render atau VPS langkahnya serupa: pasang disk di `/data` dan tambahkan `PROXY=1` bila ada proxy di depannya.
 
 Jalankan hanya satu instance. Cadangkan `/data` secara berkala.
 

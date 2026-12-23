@@ -9,7 +9,10 @@ import { buatAI, pesanGalat } from './ai.js';
 if (existsSync('.env')) process.loadEnvFile('.env');
 const E = process.env, AKAR = path.join(import.meta.dirname, 'public');
 const angka = (v, d) => (Number(v) > 0 ? Number(v) : d);
-const PORT = E.PORT ?? 3000, DATA = E.DATA || './data', MAKS_MAKALAH = angka(E.BATAS_MAKALAH_USD, 4), MAKS_BULAN = angka(E.BATAS_BULAN_USD, 50);
+/* Railway memberi tahu letak volume lewat RAILWAY_VOLUME_MOUNT_PATH */
+const RAILWAY = !!E.RAILWAY_PROJECT_ID;
+if (RAILWAY && !E.RAILWAY_VOLUME_MOUNT_PATH) { console.error('Volume belum dipasang. Tambahkan volume di Railway (mount path /data) supaya kode akses tidak hilang.'); process.exit(1); }
+const PORT = E.PORT ?? 3000, DATA = E.RAILWAY_VOLUME_MOUNT_PATH || E.DATA || './data', MAKS_MAKALAH = angka(E.BATAS_MAKALAH_USD, 4), MAKS_BULAN = angka(E.BATAS_BULAN_USD, 50);
 if (!E.ADMIN_SANDI || E.ADMIN_SANDI.length < 10) { console.error('Isi ADMIN_SANDI minimal 10 karakter.'); process.exit(1); }
 if (!E.ANTHROPIC_API_KEY) { console.error('Isi ANTHROPIC_API_KEY.'); process.exit(1); }
 const ai = buatAI({ model: E.MODEL || 'claude-opus-5-6', baseURL: E.ANTHROPIC_BASE_URL });
@@ -47,7 +50,8 @@ class Galat extends Error { constructor(status, kode, pesan) { super(pesan); thi
 const HURUF = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const kodeAcak = () => 'EDR-' + [0, 1, 2].map(() => Array.from({ length: 4 }, () => HURUF[randomInt(HURUF.length)]).join('')).join('-');
 const sidik = s => createHash('sha256').update(String(s)).digest();
-const ip = r => (E.PROXY === '1' && r.headers['x-forwarded-for']?.split(',').at(-1).trim()) || r.socket.remoteAddress;
+/* Railway mengisi X-Real-IP sendiri; proxy lain menambahkan alamat asli di akhir X-Forwarded-For */
+const ip = r => (RAILWAY && r.headers['x-real-ip']) || (E.PROXY === '1' && r.headers['x-forwarded-for']?.split(',').at(-1).trim()) || r.socket.remoteAddress;
 const gagalMasuk = new Map(); /* ip -> [jumlah, reset] */
 const cekCoba = i => { const g = gagalMasuk.get(i); if (g && g[1] > Date.now() && g[0] >= 10) throw new Galat(429, 'coba', 'Terlalu banyak percobaan. Coba lagi 15 menit lagi.'); };
 const catatGagal = i => { const g = gagalMasuk.get(i); if (g && g[1] > Date.now()) g[0]++; else gagalMasuk.set(i, [1, Date.now() + 9e5]); };
