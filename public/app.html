@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>e-Draft</title>
+<link rel="icon" href="/logo.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/ikon.png">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=Tinos:ital,wght@0,400;0,700;1,400&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffc94a,#2b2410);--on:light-dark(#1d1a10,#f8e7ae);--panel:light-dark(#fff,#1b180e);--ink:light-dark(#1d1a10,#f3eedd);--mut:light-dark(#625c48,#b3ab91);--line:light-dark(#d9d3bf,#474027);--act:light-dark(#2340d9,#9db2ff);--onact:light-dark(#fff,#0d1640);--soft:light-dark(#fbf4dc,#2a2514);--bad:light-dark(#b3261e,#ffb0a8)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--on);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+button,input,textarea,select{font:inherit;color:inherit}
+button{min-height:44px;padding:8px 16px;border:1.5px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);font-weight:600;cursor:pointer}
+button:hover:not(:disabled){border-color:var(--act)}
+button:disabled{opacity:.5;cursor:default}
+.pri{background:var(--act);border-color:var(--act);color:var(--onact)}
+:focus-visible{outline:3px solid var(--act);outline-offset:2px}
+header,main{max-width:1240px;margin:auto;padding-inline:max(16px,3vw)}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding-block:22px 18px}
+h1{font-size:clamp(32px,4vw,44px);line-height:1.05;font-weight:800;letter-spacing:-.02em;margin:0;flex:1 1 260px}
+main{display:grid;gap:24px;padding-bottom:56px}
+@media(min-width:900px){main{grid-template-columns:390px minmax(0,1fr);align-items:start}#panel{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto}}
+#panel{background:var(--panel);color:var(--ink);border-radius:14px;padding:16px}
+[role=tablist]{display:flex;gap:4px;background:var(--soft);border-radius:10px;padding:4px;margin-bottom:16px}
+[role=tab]{flex:1 1 auto;border:0;background:none;padding:8px 4px;font-size:15px}#tinjau h2{font-size:17px;margin:0 0 6px}#tinjau ul{margin:0 0 16px;padding-left:20px}#tinjau li{margin-bottom:6px}
+[role=tab][aria-selected=true]{background:var(--act);color:var(--onact)}
+label,.lab{display:block;font-weight:600;font-size:15px;margin-bottom:12px}
+input:not([type=file]),textarea,select{display:block;width:100%;margin-top:4px;padding:9px 11px;min-height:44px;border:1.5px solid var(--line);border-radius:8px;background:var(--panel);font-size:16px;font-weight:400}
+textarea{resize:vertical;line-height:1.45}
+input[type=file]{display:block;width:100%;margin-top:6px;font-size:14px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:-4px 0 14px}.chips button{font-size:14px;font-weight:400;padding:6px 12px;text-align:left;background:var(--soft)}
+.col{display:grid;gap:8px}
+.st{font-weight:600}.st.ok{color:light-dark(#14663a,#8fdcae)}.st.no{color:var(--bad)}.note{font-size:14px;color:var(--mut);margin:10px 0 0}
+#stat{position:sticky;top:0;z-index:1;margin:0 0 14px;padding:12px 14px;border-radius:10px;background:var(--soft);font-size:15px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}#stat span{flex:1 1 180px}#stat.bad{color:var(--bad)}
+.bab{border-top:1.5px solid var(--line);padding:12px 0}
+.row{display:flex;gap:6px;align-items:center;margin-bottom:6px}.row input{margin:0}.row b{flex:none;width:34px;font-size:14px}
+.ic{flex:none;width:44px;padding:0}
+.src{border-top:1.5px solid var(--line);padding:12px 0}.src summary{cursor:pointer;font-weight:600;overflow-wrap:anywhere;padding-block:6px}.src p{margin:4px 0 8px;font-size:14px;color:var(--mut)}
+a{color:var(--act)}
+.meta{display:flex;flex-wrap:wrap;gap:4px 18px;margin:0 0 12px;font-weight:600}
+.sheet{color-scheme:light;background:#fff;color:#111;font:clamp(14px,1.25vw,16px)/1.65 "Times New Roman",Tinos,serif;padding:clamp(28px,8%,84px) clamp(20px,8%,72px) clamp(28px,8%,72px) clamp(20px,10%,92px);margin-bottom:18px;box-shadow:5px 5px 0 #0000002e;overflow-wrap:anywhere}
+.cover{aspect-ratio:210/297;display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;gap:18px}
+.cover u{font-weight:700;text-transform:uppercase}.logo{width:32%;aspect-ratio:1;border:1.5px dashed #8d887b;display:grid;place-items:center}.cover h2{font-size:1.2em;line-height:1.4;margin:0 0 .3em;text-transform:uppercase}.cover p{margin:0}.cover img{max-width:32%;max-height:150px}
+.cover strong{text-transform:uppercase}.kos{color:#77736a}
+.sheet h2{text-align:center;font-size:1.15em;margin:0 0 1.2em}.sheet h3{font-size:1em;margin:1.4em 0 .4em}
+.sheet p.t{margin:0 0 .5em;text-indent:2.4em;text-align:justify}.sheet ul,.sheet ol{margin:0 0 .6em;padding-left:2.2em;text-align:justify}
+.toc{list-style:none;padding:0!important}.toc .s{padding-left:1.6em}.toc li{text-align:left}
+.dp{padding-left:2.4em;text-indent:-2.4em;margin:0 0 .8em}
+.tools{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 8px;font-family:Figtree,sans-serif}.tools button{font-size:14px;padding:6px 12px;background:#fff;color:#2340d9;border-color:#cfd3e2}
+.sheet textarea{border-color:#cfd3e2;background:#fff;color:#111;min-height:260px;font:16px/1.6 "Times New Roman",Tinos,serif}
+#ak{border:0;border-radius:14px;padding:24px;max-width:440px;width:calc(100% - 32px);background:var(--panel);color:var(--ink)}#ak::backdrop{background:#1d1a10b0}#ak h2{margin:0 0 8px;font-size:24px;line-height:1.15}#ak p{font-size:15px;color:var(--mut);margin:0 0 14px}#ak #ak-pesan{color:var(--bad)}#ak .cek{display:flex;gap:10px;font-weight:400}#ak .cek input{width:22px;height:22px;min-height:0;margin:2px 0 0;flex:none}
+.logo-situs{display:block;border-radius:10px}
+</style></head><body>
+<header><a href="/" aria-label="Halaman depan"><img class="logo-situs" src="/logo.svg" alt="" width="44" height="44"></a><h1>e-Draft</h1><button id="baru">Makalah baru</button><button id="unduh" class="pri">Unduh Word</button><button id="unduhpdf" class="pri">Unduh PDF</button></header>
+<main>
+<section id="panel" aria-label="Pengaturan makalah">
+<div id="stat" role="status" hidden><span></span><button id="stop">Hentikan</button></div>
+<div role="tablist"><button role="tab" id="t-data">Data</button><button role="tab" id="t-kerangka">Kerangka</button><button role="tab" id="t-sumber">Sumber</button><button role="tab" id="t-tinjauan">Tinjauan</button></div>
+<div id="p-data" role="tabpanel" aria-labelledby="t-data">
+<label>Judul atau topik<textarea id="judul" rows="2" placeholder="Misalnya: Dampak media sosial terhadap minat baca remaja"></textarea></label>
+<div class="chips" id="chips"></div>
+<div><label hidden>Jenjang<select id="jenjang"><option selected>Kuliah</option></select></label>
+<label>Jumlah halaman isi<input id="hal" type="number" min="3" max="60" step="1" inputmode="numeric"></label></div>
+<label>Arahan khusus (opsional)<textarea id="arahan" rows="2" placeholder="Fokus, batasan, atau permintaan dari dosen/guru"></textarea></label>
+<label>Draf latar belakang Anda (opsional)<textarea id="draf" rows="4" placeholder="Tempel latar belakang yang sudah Anda susun. AI merapikan alurnya dan menambah sitasi tanpa menghilangkan substansi."></textarea></label>
+<details class="src" style="margin-bottom:12px"><summary>Aturan penulisan tetap</summary><p>Selalu diterapkan saat mencari sumber, menulis, dan meninjau, juga pada makalah berikutnya.</p><label>Aturan<textarea id="aturan" rows="12"></textarea></label><label>Sumber terbit dalam … tahun terakhir<input id="rentang" type="number" min="1" max="50" inputmode="numeric"></label><button id="bawaan">Kembalikan aturan bawaan</button></details>
+<label>Contoh tulisan Anda (opsional)<textarea id="gayaku" rows="3" placeholder="Tempel 1–2 paragraf dari tugas lama Anda. AI meniru gaya bahasanya, bukan isinya."></textarea></label>
+<label>Sistematika dari dosen/guru (opsional)<textarea id="sistem" rows="6" placeholder="BAB I PENDAHULUAN
+A. Latar Belakang
+B. Rumusan Masalah
+BAB II PEMBAHASAN
+A. ..."></textarea></label>
+<div class="chips" id="pola"></div>
+<div class="col" style="margin-bottom:14px"><button id="terap">Terapkan sistematika</button><p class="note" id="hasilsis" style="margin:0">Susunan bab diikuti persis. Bab tanpa subbab dilengkapi AI.</p></div>
+<details class="src" style="margin-bottom:12px"><summary>Format halaman</summary>
+<div class="two"><label>Font<select id="font"><option>Times New Roman</option><option>Arial</option><option>Calibri</option><option>Cambria</option></select></label><label>Ukuran<select id="ukuran"><option>11</option><option selected>12</option></select></label>
+<label>Spasi<select id="spasi"><option value="1">1</option><option value="1.15">1,15</option><option value="1.5" selected>1,5</option><option value="2">2</option></select></label><label>Nomor subbab<select id="nomor"><option value="1">1.1, 1.2</option><option value="A">A, B, C</option></select></label>
+<label>Margin atas (cm)<input id="mAtas" inputmode="decimal"></label><label>Margin bawah (cm)<input id="mBawah" inputmode="decimal"></label><label>Margin kiri (cm)<input id="mKiri" inputmode="decimal"></label><label>Margin kanan (cm)<input id="mKanan" inputmode="decimal"></label></div><p class="note" style="margin:0">Font, ukuran, spasi, dan margin dipakai di file Word dan PDF.</p></details>
+<label>Penyusun, satu per baris: nama – <span class="nim">NIM</span><textarea id="penyusun" rows="3" placeholder="Nama Lengkap – 1234567890"></textarea></label>
+<div class="two"><label><span id="l-mk">Mata kuliah</span><input id="mk"></label><label><span id="l-dosen">Dosen pengampu</span><input id="dosen" placeholder="Nama dan gelar"></label></div>
+<label><span id="l-prodi">Program studi</span><input id="prodi"></label>
+<label id="w-fak">Fakultas<input id="fakultas"></label>
+<label><span id="l-kampus">Universitas</span><input id="kampus"></label>
+<div class="two"><label>Tahun<input id="tahun" inputmode="numeric"></label><label>Kota (kata pengantar)<input id="kota"></label></div>
+<label>Halaman pernyataan penggunaan AI<select id="nyata"><option value="ya">Sertakan di akhir makalah</option><option value="tidak">Tidak, saya mencantumkannya sendiri</option></select></label>
+<label>Unggah logo<input type="file" id="logo" accept="image/*"></label><button id="hapuslogo" hidden style="margin-bottom:12px">Hapus logo</button>
+<div class="col"><button class="pri" id="auto">Buat otomatis sampai jadi</button><button id="susun">Susun kerangka dulu</button></div>
+<p class="note">Hasilnya draf awal. Periksa isi dan sumbernya, dan ikuti aturan kampus/sekolah soal penggunaan AI. Naskah tersimpan di browser ini saja. Topik dan isinya dikirim ke layanan AI untuk diproses.</p>
+</div>
+<div id="p-kerangka" role="tabpanel" aria-labelledby="t-kerangka"><div id="outline"></div><div class="col"><button id="tbab">Tambah bab</button><button class="pri" id="tulis">Tulis bagian yang kosong</button></div></div>
+<div id="p-sumber" role="tabpanel" aria-labelledby="t-sumber"><div id="sources"></div><div class="col"><button id="tsum">Tambah sumber sendiri</button><button id="cari">Cari sumber di web</button><button id="verif">Verifikasi sumber</button></div>
+<p class="note">Verifikasi mencari ulang tiap sumber dan mencocokkan judul, penulis, tahun, dan penerbitnya. Isi lengkap dokumen tidak dibaca, jadi buka tautannya sebelum dikumpulkan. Hanya sumber yang dikutip yang masuk Daftar Pustaka.</p></div>
+<div id="p-tinjauan" role="tabpanel" aria-labelledby="t-tinjauan"><div id="tinjau"></div><div class="col"><button class="pri" id="btinjau">Tinjau dan perbaiki naskah</button></div><p class="note">AI memeriksa relevansi sumber, alur antarkalimat dan antarparagraf, serta pengulangan. Bagian yang diperbaiki bisa dikembalikan lewat "Versi sebelumnya".</p></div>
+</section>
+<section aria-label="Naskah"><div class="meta"><span id="kata"></span><span id="kosong"></span></div><div id="paper"></div></section>
+</main>
+<script src="/sambung.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const F=['judul','jenjang','hal','draf','aturan','rentang','fakultas','nyata','arahan','penyusun','mk','dosen','prodi','kampus','kota','tahun','gayaku','sistem','font','ukuran','spasi','nomor','mAtas','mBawah','mKiri','mKanan'],KEY='makalah-v1';
+const sub=j=>({judul:j,isi:''});
+const standar=()=>[{judul:'Pendahuluan',sub:['Latar Belakang','Rumusan Masalah','Tujuan Penulisan'].map(sub)},{judul:'Pembahasan',sub:['Pengertian dan Konsep Dasar','Analisis dan Pembahasan'].map(sub)},{judul:'Penutup',sub:['Kesimpulan','Saran'].map(sub)}];
+const ATURAN=`1. Kalimat mengalir: setiap kalimat berkaitan dengan kalimat sebelumnya, dan setiap paragraf menyambung paragraf sebelumnya.
+2. Paragraf ringkas, padat, dan jelas (sekitar 60-110 kata), tanpa menghilangkan substansi utama.
+3. Tidak ada kalimat, gagasan, atau paragraf yang diulang.
+4. Penjelasan utama yang penting, terutama di latar belakang, diperkuat pandangan ahli yang relevan.
+5. Kutipan ditulis sebagai parafrase yang menunjukkan gagasan pokok atau rujukan utama sumber, bukan salinan kalimat.
+6. Sitasi bergaya APA edisi ke-7 dan ditempatkan di akhir kalimat.
+7. Sitasi ganda dipakai bila beberapa sumber memang mendukung gagasan yang sama.
+8. Setiap sumber harus relevan dengan kebutuhan tulisan dan mengikuti rentang tahun yang ditetapkan.`;
+const awal=()=>({f:{judul:'',jenjang:'Kuliah',hal:'11',draf:'',aturan:ATURAN,rentang:'10',nyata:'ya',fakultas:'',arahan:'',penyusun:'',mk:'',dosen:'',prodi:'',kampus:'',kota:'',tahun:String(new Date().getFullYear()),gayaku:'',sistem:'',font:'Times New Roman',ukuran:'12',spasi:'1.5',nomor:'1',mAtas:'4',mBawah:'3',mKiri:'4',mKanan:'3'},logo:null,tinjau:null,src:[],nid:1,pengantar:sub('Kata Pengantar'),bab:standar(),tab:'data'});
+let S=awal(),busy=null,edit=null,armed=null,sample=null,dl=null,tick=0;
+const kata=()=>Math.round(Math.min(60,Math.max(3,parseInt(S.f.hal)||11))*300*1.5/(+S.f.spasi||1.5));
+const kuliah=()=>S.f.jenjang==='Kuliah',TAHUN=new Date().getFullYear(),batas=()=>TAHUN-(parseInt(S.f.rentang)||10);
+const thn=s=>+(/\b(1[5-9]|20)\d\d\b/.exec(s.tahun||'')?.[0]||0),lama=s=>thn(s)<batas();
+const depanKata=(p,x)=>x&&!new RegExp('^'+p,'i').test(x)?p+' '+x:x;
+const orang=()=>S.f.penyusun.split('\n').map(x=>x.trim()).filter(Boolean).map(x=>{const m=/^(.*?)[\s\-–—|,:(]*(?:NI[MS]N?\.?\s*:?\s*)?(\d[\d./]{2,})\)?$/i.exec(x);return m&&m[1]?{nama:m[1],nim:m[2]}:{nama:x}});
+const sampul=()=>{const f=S.f,q=kuliah();return {tugas:f.mk&&`Disusun untuk memenuhi salah satu tugas ${depanKata(q?'mata kuliah':'mata pelajaran',f.mk)}`,dosen:f.dosen&&`${q?'Dosen':'Guru'} Pengampu: ${f.dosen}`,org:orang(),nim:q?'NIM. ':'NIS. ',bawah:[depanKata(q?'Program Studi':'Kelas',f.prodi),q?depanKata('Fakultas',f.fakultas):'',f.kampus,f.tahun].filter(Boolean)}};
+const NYATA='Penulis menggunakan bantuan kecerdasan buatan (AI) dalam mencari sumber, menyusun kerangka, dan menulis draf makalah ini. Penulis telah meninjau dan menyunting isinya, memeriksa sumber yang dikutip, serta bertanggung jawab sepenuhnya atas naskah akhir.';
+const siapS=(window.claude?.use?.('sample')??Promise.resolve(null)).then(s=>sample=s,()=>null);
+const siapD=(window.claude?.use?.('downloads')??Promise.resolve(null)).then(d=>dl=d,()=>null);
+const romawi=n=>{let r='';for(const [v,s] of [[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']])while(n>=v){r+=s;n-=v}return r};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+const say=(t,bad)=>{$('stat').hidden=!t;$('stat').className=bad?'bad':'';$('stat').firstElementChild.textContent=t||'';$('stop').hidden=!busy};
+const no=(i,j)=>S.f.nomor==='A'?String.fromCharCode(65+j%26)+'.':`${i+1}.${j+1}`;
+/* --- sistematika tempelan: baris "BAB ..." jadi bab, penanda pertama di bawahnya jadi subbab, penanda lain jadi poin subbab --- */
+const LEWAT=/^(halaman (judul|sampul)|cover|sampul|kata pengantar|daftar (isi|pustaka|gambar|tabel|lampiran)|lampiran|abstrak|referensi)\b/i;
+const baca=t=>{const o=[],lewat=[];let b=null,jenis=null,huruf=false;
+ for(let l of t.split('\n')){l=l.replace(/\.{3,}\s*\w*\s*$/,'').trim();if(!l)continue;
+  const m=/^bab\s+(?:[ivxl]+|\d+)\b[\s.:)\-–—]*(.*)$/i.exec(l);
+  if(m){b={judul:rapi(m[1]),sub:[]};o.push(b);jenis=null;continue}
+  const n=/^(\d+(?:\.\d+)+\.?|\d+[.)]|[A-Z][.)]|[a-z][.)]|[-•*])\s*(.+)$/.exec(l),x=(n?n[2]:l).trim();
+  if(LEWAT.test(x)){lewat.push(x);if(!n)b=null;continue}
+  if(!b)continue;
+  if(!n&&!b.judul){b.judul=rapi(x);continue}
+  const k=!n?'-':/^\d+\.\d/.test(n[1])?'n'+n[1].match(/\d+/g).length:/\d/.test(n[1])?'1':/[A-Z]/.test(n[1])?'A':/[a-z]/.test(n[1])?'a':'-';
+  jenis??=k;if(k===jenis){b.sub.push(sub(rapi(x)));if(k==='A')huruf=true}else if(b.sub.length)(b.sub.at(-1).poin??=[]).push(x)}
+ for(const [i,x] of o.entries())x.judul||=`Bab ${i+1}`;
+ return {bab:o,lewat,huruf}};
+const KECIL=/^(dan|di|ke|dari|yang|untuk|dalam|pada|terhadap|atau|dengan|oleh)$/i;
+const rapi=x=>{x=x.trim();return x&&x===x.toUpperCase()&&/[A-Z]{4}/.test(x)?x.toLowerCase().split(' ').map((w,i)=>i&&KECIL.test(w)?w:w.charAt(0).toUpperCase()+w.slice(1)).join(' '):x};
+const pasang=h=>{S.tinjau=null;S.bab=h.bab;S.f.nomor=h.huruf?'A':'1';S.pengantar.isi='';delete S.pengantar.lama;edit=null};
+const subs=()=>S.bab.flatMap(b=>b.sub);
+const cari=k=>k==='p'?S.pengantar:S.bab[+k.split('.')[0]]?.sub[+k.split('.')[1]];
+
+/* --- teks: penanda [S1] menjadi kutipan (Penulis, Tahun) --- */
+const RE=/(?:\s*\[S\d+(?:\s*[,;]\s*S\d+)*\])+/g;
+const kutip=t=>t.replace(RE,m=>{const a=[...new Set(m.match(/\d+/g))].map(i=>S.src.find(s=>s.id==i)).filter(Boolean).map(s=>`${s.kutip||s.penulis||s.judul}, ${th(s)}`);return a.length?` (${a.sort((x,y)=>x.localeCompare(y,'id')).join('; ')})`:''}).replace(/\*\*|__/g,'');
+const blok=t=>{const o=[];for(let l of t.split('\n')){l=l.trim().replace(/^#+\s*/,'');if(!l)continue;const u=/^[-•*]\s+(.*)/.exec(l),n=/^\d+[.)]\s+(.*)/.exec(l),k=u?'ul':n?'ol':'p',x=kutip((u||n)?.[1]??l);const e=o.at(-1);if(k!=='p'&&e?.k===k)e.i.push(x);else o.push({k,i:[x]})}return o};
+const dipakai=()=>{const u=new Set();for(const s of subs())for(const m of s.isi.match(RE)||[])for(const i of m.match(/\d+/g))u.add(+i);return S.src.filter(s=>u.has(s.id)).sort((a,b)=>(a.penulis||a.judul).localeCompare(b.penulis||b.judul,'id'))};
+const titik=s=>s&&!/[.?!]$/.test(s)?s+'.':s;
+/* penulis dan tahun sama: 2021a, 2021b */
+const th=s=>{const t=s.tahun||'t.t.',k=S.src.filter(x=>!ditolak(x)&&(x.kutip||x.penulis)===(s.kutip||s.penulis)&&x.tahun===s.tahun).sort((a,b)=>a.judul.localeCompare(b.judul,'id'));return k.length>1&&k.includes(s)?t+(s.tahun?'':'-')+String.fromCharCode(97+k.indexOf(s)):t};
+/* APA 7: artikel jurnal, nama jurnal miring; buku dan halaman web, judul miring. Hasil: [teks, miring] */
+const apa=s=>{const o=[[`${titik(s.penulis||s.kutip||s.judul)} (${th(s)}). `,0]];
+ if(s.jenis==='jurnal'){const v=/^\s*([^(,\s]+)\s*(\([^)]*\))?\s*,?\s*(.*)$/.exec(s.vol||'');o.push([titik(s.judul)+' ',0],[s.penerbit+(v?`, ${v[1]}`:''),1],[(v?.[2]||'')+(v?.[3]?`, ${v[3]}`:'')+'. ',0])}
+ else{if(s.penulis||s.kutip)o.push([titik(s.judul)+' ',1]);if(s.penerbit&&s.penerbit!==s.penulis)o.push([titik(s.penerbit)+' ',0])}return o};
+const url=u=>/^https?:\/\//i.test(u||'')?u:'';
+
+/* --- tampilan --- */
+const html=t=>blok(t).map(b=>b.k==='p'?`<p class="t">${esc(b.i[0])}</p>`:`<${b.k}>${b.i.map(x=>`<li>${esc(x)}</li>`).join('')}</${b.k}>`).join('');
+const isi=(s,k)=>{
+ if(edit===k&&!busy)return `<textarea id="edit" aria-label="Sunting ${esc(s.judul)}">${esc(s.isi)}</textarea><div class="tools"><button data-a="selesai">Selesai</button></div>`;
+ const t=busy?'':`<div class="tools"><button data-a="edit" data-k="${k}">${s.isi?'Sunting':'Tulis sendiri'}</button><button data-a="ulang" data-k="${k}">${s.isi?'Tulis ulang':'Tulis dengan AI'}</button>${s.lama?`<button data-a="balik" data-k="${k}">Versi sebelumnya</button>`:''}</div>`;
+ return (s.isi?html(s.isi):'<p class="kos">Belum ditulis.</p>')+t};
+const paper=()=>{
+ const f=S.f,k=(v,p)=>v?esc(v):`<span class="kos">${p}</span>`,c=sampul(),q=kuliah();
+ let h=`<article class="sheet cover"><div><h2>${k(f.judul,'Judul makalah')}</h2><p>${k(c.tugas,`Disusun untuk memenuhi salah satu tugas ${q?'mata kuliah':'mata pelajaran'} …`)}</p><p>${k(c.dosen,`${q?'Dosen':'Guru'} Pengampu: …`)}</p></div>${S.logo?`<img src="${esc(S.logo.d)}" alt="Logo">`:'<div class="logo kos">Logo</div>'}<div><p>Disusun Oleh:</p>${c.org.length?c.org.map(o=>`<p><u>${esc(o.nama)}</u></p>${o.nim?`<p>${c.nim}${esc(o.nim)}</p>`:''}`).join(''):`<p class="kos"><u>Nama lengkap</u></p><p class="kos">${c.nim}…</p>`}</div><strong>${c.bawah.map(x=>`<p>${esc(x)}</p>`).join('')}</strong></article>`;
+ h+=`<article class="sheet"><h2>KATA PENGANTAR</h2>${isi(S.pengantar,'p')}</article>`;
+ const dp=dipakai();
+ h+=`<article class="sheet"><h2>DAFTAR ISI</h2><ul class="toc"><li>KATA PENGANTAR</li><li>DAFTAR ISI</li>${S.bab.map((b,i)=>`<li>BAB ${romawi(i+1)} ${esc(b.judul.toUpperCase())}</li>`+b.sub.map((s,j)=>`<li class="s">${no(i,j)} ${esc(s.judul)}</li>`).join('')).join('')}${dp.length?'<li>DAFTAR PUSTAKA</li>':''}${f.nyata==='ya'?'<li>PERNYATAAN PENGGUNAAN AI</li>':''}</ul><p class="kos">Nomor halaman terisi di file Word dan PDF.</p></article>`;
+ h+=S.bab.map((b,i)=>`<article class="sheet"><h2>BAB ${romawi(i+1)} ${esc(b.judul.toUpperCase())}</h2>${b.sub.map((s,j)=>`<h3>${no(i,j)} ${esc(s.judul)}</h3>${isi(s,i+'.'+j)}`).join('')}</article>`).join('');
+ if(dp.length)h+=`<article class="sheet"><h2>DAFTAR PUSTAKA</h2>${dp.map(s=>`<p class="dp">${apa(s).map(([t,i])=>i?`<i>${esc(t)}</i>`:esc(t)).join('')}${url(s.url)?`<a href="${esc(s.url)}">${esc(s.url)}</a>`:esc(s.url)}</p>`).join('')}</article>`;
+ if(f.nyata==='ya')h+=`<article class="sheet"><h2>PERNYATAAN PENGGUNAAN AI</h2><p class="t">${NYATA}</p></article>`;
+ $('paper').innerHTML=h;
+ const w=subs().reduce((n,s)=>n+(s.isi.match(/\S+/g)||[]).length,0),e=[S.pengantar,...subs()].filter(s=>!s.isi.trim()).length;
+ $('kata').textContent=w?`${w.toLocaleString('id')} kata, sekitar ${Math.max(1,Math.round(w/300))} halaman isi`:'Pratinjau naskah';
+ $('kosong').textContent=w&&e?`${e} bagian belum ditulis`:'';
+};
+const outline=()=>{$('outline').innerHTML=S.bab.map((b,i)=>`<div class="bab"><div class="row"><b>${romawi(i+1)}</b><input id="b${i}" data-b="${i}" aria-label="Judul bab ${i+1}" value="${esc(b.judul)}"><button class="ic" data-o="naik" data-i="${i}" aria-label="Naikkan bab" ${i?'':'disabled'}>↑</button><button class="ic" data-o="hapus" data-i="${i}" aria-label="Hapus bab">×</button></div>${b.sub.map((s,j)=>`<div class="row"><b>${no(i,j)}</b><input id="s${i}-${j}" data-b="${i}" data-s="${j}" aria-label="Judul subbab ${i+1}.${j+1}" value="${esc(s.judul)}"><button class="ic" data-o="naik" data-i="${i}" data-j="${j}" aria-label="Naikkan subbab" ${j?'':'disabled'}>↑</button><button class="ic" data-o="hapus" data-i="${i}" data-j="${j}" aria-label="Hapus subbab">×</button></div>`).join('')}<button data-o="tambah" data-i="${i}">Tambah subbab</button></div>`).join('')};
+const SF=[['penulis','Penulis (Nama belakang, Inisial)'],['kutip','Nama dalam kutipan'],['tahun','Tahun'],['judul','Judul'],['jenis','Jenis'],['penerbit','Nama jurnal/penerbit'],['vol','Volume(nomor), halaman'],['url','Tautan'],['ringkas','Isi penting untuk dikutip']];
+let buka=null;
+const ditolak=s=>(s.stat==='tidak'||(s.stat&&lama(s)))&&s.web&&!s.pakai;
+const STAT={ok:['ok','Terverifikasi'],beda:['no','Data berbeda dari hasil pencarian'],ragu:['no','Belum bisa dipastikan'],tidak:['no','Tidak ditemukan']};
+const status=s=>{const [c,t]=STAT[s.stat]||['','Belum diverifikasi'];const u=!thn(s)?'tahun belum diketahui':lama(s)?`terbit sebelum ${batas()}`:'';return `<span class="st ${u?'no':c}">${t}${u?', '+u:''}${ditolak(s)?', tidak dipakai AI':''}</span>`};
+const belumPasti=()=>dipakai().filter(s=>s.stat!=='ok').length;
+const ingat=()=>{const n=belumPasti();return n?` ${n} sumber yang dikutip belum terverifikasi; periksa di tab Sumber.`:''};
+const sources=()=>{const u=new Set(dipakai().map(s=>s.id));$('sources').innerHTML=S.src.length?S.src.map(s=>`<details class="src" data-id="${s.id}" ${buka===s.id?'open':''}><summary>${esc(s.judul||'Sumber baru')}<br>${status(s)}</summary><p>${esc([s.kutip||s.penulis,s.tahun].filter(Boolean).join(', ')).replace(/.$/,'$&. ')}${u.has(s.id)?'Dikutip':'Belum dikutip'}.${s.catatan?' '+esc(titik(s.catatan)):''} ${url(s.url)?`<a href="${esc(s.url)}">Buka sumber</a>`:''} ${url(s.bukti)&&norm(s.bukti)!==norm(s.url)?`<a href="${esc(s.bukti)}">Bukti verifikasi</a>`:''}</p>${s.usul?`<p>Saran koreksi: ${esc(Object.entries(s.usul).map(([k,v])=>`${NAMA[k]} "${v}"`).join('; '))}</p><button data-usul="${s.id}" style="margin-bottom:10px">Pakai koreksi</button>`:''}${ditolak(s)?`<button data-pakai="${s.id}" style="margin-bottom:10px">Tetap pakai, sudah saya cek</button>`:''}${SF.map(([k,l])=>`<label>${l}${k==='jenis'?`<select id="x${s.id}jenis" data-f="jenis">${[['jurnal','Artikel jurnal'],['buku','Buku/laporan'],['web','Halaman web']].map(([v,t])=>`<option value="${v}" ${s.jenis===v?'selected':''}>${t}</option>`).join('')}</select>`:k==='ringkas'?`<textarea id="x${s.id}${k}" data-f="${k}" rows="3">${esc(s[k])}</textarea>`:`<input id="x${s.id}${k}" data-f="${k}" value="${esc(s[k])}">`}</label>`).join('')}<button data-del="${s.id}">Hapus sumber</button></details>`).join(''):'<p class="note" style="margin:0 0 12px">Belum ada sumber. Cari di web, atau masukkan buku dan jurnal yang sudah Anda punya.</p>'};
+const kunci=()=>{for(const e of document.querySelectorAll('#panel button:not([role=tab]):not(#stop),#panel input,#panel textarea,#panel select,#baru,#unduh,#unduhpdf')){if(busy){if(!e.disabled){e.disabled=true;e.dataset.l=1}}else if(e.dataset.l){e.disabled=false;delete e.dataset.l}}};
+const tab=t=>{if(S.tab!==t)$('panel').scrollTop=0;S.tab=t;for(const x of ['data','kerangka','sumber','tinjauan']){$('t-'+x).setAttribute('aria-selected',x===t);$('p-'+x).hidden=x!==t}};
+const label=()=>{const q=kuliah();for(const [k,a,b] of [['l-mk','Mata kuliah','Mata pelajaran'],['l-dosen','Dosen pengampu','Guru pengampu'],['l-prodi','Program studi','Kelas'],['l-kampus','Universitas','Sekolah']])$(k).textContent=q?a:b;document.querySelector('.nim').textContent=q?'NIM':'NIS';$('w-fak').hidden=!q};
+const semua=()=>{for(const k of F)$(k).value=S.f[k];$('hapuslogo').hidden=!S.logo;tab(S.tab);label();outline();sources();tinjauan();paper();kunci()};
+
+/* --- AI --- */
+const pesan=e=>e?.name==='AbortError'||/abort|cancel/i.test(e?.code||'')?'Dihentikan. Bagian yang sudah selesai tetap tersimpan.':({not_granted:'Izin memakai AI belum diberikan. Muat ulang halaman lalu izinkan.',rate_limited:'Server AI sedang ramai. Tunggu satu menit, lalu lanjutkan dengan "Tulis bagian yang kosong".'})[e?.code]||e?.server||e?.pesan||'Terjadi gangguan saat menghubungi AI. Coba lagi; bagian yang sudah selesai tetap tersimpan.';
+const gagal=t=>Object.assign(new Error(t),{pesan:t});
+const kerja=async fn=>{
+ if(busy)return;
+ if(!S.f.judul.trim()){tab('data');say('Isi dulu judul atau topiknya.',1);$('judul').focus();return}
+ busy=new AbortController();edit=null;semua();say('Menghubungi AI…');
+ let akhir='',buruk=0;
+ try{await siapS;if(!sample)throw gagal('Fitur AI tidak tersedia di tampilan ini. Muat ulang halaman lalu coba lagi.');akhir=await fn()||''}
+ catch(e){akhir=pesan(e);buruk=1;console.warn(e)}
+ busy=null;save();semua();say(akhir,buruk)};
+const tanya=async(p,o={})=>{const r=await sample(p,{signal:busy.signal,cache:false,...o});if(busy?.signal.aborted)throw Object.assign(new Error,{name:'AbortError'});return r};
+const ambil=t=>{const m=/<json>([\s\S]*?)<\/json>/.exec(t)?.[1]??t.slice(t.search(/[\[{]/),Math.max(t.lastIndexOf(']'),t.lastIndexOf('}'))+1);try{return JSON.parse(m)}catch{throw gagal('Jawaban AI tidak terbaca. Coba sekali lagi.')}};
+const konteks=()=>`Judul/topik: ${S.f.judul}\nJenjang: ${S.f.jenjang}${S.f.arahan?`\nArahan: ${S.f.arahan}`:''}`;
+const boleh=()=>S.src.filter(s=>!ditolak(s));
+const daftar=()=>boleh().length?boleh().map(s=>`[S${s.id}] ${s.kutip||s.penulis} (${s.tahun}). ${s.judul}. ${s.penerbit}. Isi: ${s.ringkas||'(tidak ada ringkasan; jangan mengarang isinya)'}`).join('\n'):'(tidak ada sumber)';
+const norm=u=>(u||'').replace(/^https?:\/\/(www\.)?/i,'').replace(/[#?].*$/,'').replace(/\/$/,'').toLowerCase();
+const cariSumber=async lagi=>{
+ const l=await sample.limits?.();
+ if(!l?.webSearch)return false;
+ say(lagi?'Mencari sumber tambahan…':'Mencari sumber di web…');
+ const r=await tanya(`Anda pustakawan yang membantu penulis makalah. Cari di web 7 sampai 10 sumber untuk makalah berikut.\n\n${konteks()}\n\nCara mencari:\n1. Pecah topik menjadi 3-4 pertanyaan nyata: konsep dasar, data atau kondisi di Indonesia, temuan penelitian, serta pandangan ahli yang bisa memperkuat atau menantang gagasan utama.\n2. Untuk tiap pertanyaan, pakai kata kunci yang berlainan, dalam bahasa Indonesia dan Inggris, misalnya dengan tambahan "jurnal", "penelitian", "DOI", atau nama lembaga.\n3. Utamakan artikel jurnal (termasuk yang terindeks SINTA, Garuda, atau DOAJ), buku, lembaga resmi, dan statistik. Sebagian besar berbahasa Indonesia. Semua sumber WAJIB terbit tahun ${batas()} sampai ${TAHUN}; jangan masukkan yang lebih lama.\n4. Hindari blog anonim, situs kumpulan makalah, dan situs jawaban tugas. Pilih halaman asli penerbit, bukan salinan; pakai tautan DOI bila terlihat.\n5. Periksa relevansinya: masukkan hanya sumber yang langsung mendukung penjelasan penting dalam makalah ini. Usahakan ada beberapa sumber yang membahas gagasan sama supaya bisa disitasi bersama.\n\nAturan penulisan yang akan dipakai, jadikan dasar memilih sumber:\n${S.f.aturan}\n${S.f.draf.trim()?`\nDraf latar belakang yang perlu didukung sumber:\n${S.f.draf.slice(0,6000)}\n`:''}${S.src.length?`\nSudah dimiliki, jangan diulang: ${S.src.map(s=>s.judul).join('; ')}\n`:''}\nMasukkan hanya sumber yang benar-benar muncul di hasil pencarian. "jenis" adalah jurnal, buku (termasuk laporan), atau web. Jangan menebak penulis, tahun, atau volume: kosongkan bila tidak terlihat. "ringkas" berisi 2-3 kalimat temuan atau data yang memang terlihat di hasil pencarian. "kutip" adalah nama belakang untuk kutipan APA dalam teks (contoh: "Sari & Putra", "Nugroho et al." untuk tiga penulis atau lebih, atau nama lembaga). Jika tidak ada penulis, pakai nama lembaga/situs.\n\nJawab hanya dengan: <json>[{"penulis":"Sari, D., & Putra, A.","kutip":"Sari & Putra","tahun":"2021","judul":"","jenis":"jurnal","penerbit":"nama jurnal atau penerbit","vol":"12(2), 45-58","url":"","ringkas":""}]</json>`,{webSearch:true});
+ const a=ambil(r.text),ada=new Set((r.sources||[]).map(s=>norm(s.url))),punya=new Set(S.src.map(s=>norm(s.url)));let n=0;
+ for(const x of Array.isArray(a)?a:[]){if(!x?.judul||!url(x.url)||punya.has(norm(x.url)))continue;punya.add(norm(x.url));n++;const s={id:S.nid++,web:1};if(!ada.has(norm(x.url)))s.catatan='Tautannya tidak ada di daftar hasil pencarian pertama';for(const [k] of SF)s[k]=String(x[k]??'').trim();if(!JENIS.includes(s.jenis))s.jenis='web';S.src.push(s)}
+ save();sources();kunci();return n};
+/* --- verifikasi: pencarian kedua; status "ok" hanya bila tautan bukti memang ada di hasil pencarian --- */
+const JENIS=['jurnal','buku','web'],NAMA={penulis:'Penulis',kutip:'Nama kutipan',tahun:'Tahun',judul:'Judul',jenis:'Jenis',penerbit:'Penerbit',vol:'Volume',url:'Tautan'};
+const sama=(a,b)=>String(a||'').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'')===String(b||'').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');
+const verifikasi=async(l=S.src.filter(s=>!s.stat&&s.judul))=>{
+ if(!l.length||!(await sample.limits?.())?.webSearch)return false;
+ for(let i=0;i<l.length;i+=3){
+  const q=l.slice(i,i+3);say(`Memverifikasi sumber ${i+1}–${i+q.length} dari ${l.length}…`);
+  let a,r;
+  try{r=await tanya(`Periksa apakah sumber pustaka berikut benar-benar ada. Data di bawah mungkin salah atau karangan, jadi jangan dipercaya sebelum terbukti.\n\n${JSON.stringify(q.map(({id,penulis,kutip,tahun,judul,jenis,penerbit,vol,url,ringkas})=>({id,penulis,kutip,tahun,judul,jenis,penerbit,vol,url,ringkas})))}\n\nUntuk setiap sumber, cari judul persisnya di web, lalu bila perlu cari penulis + judul. Bandingkan judul, penulis, tahun, dan penerbit dengan yang terlihat di hasil pencarian.\n- "cocok": semuanya sesuai.\n- "berbeda": sumbernya ada, tetapi ada data yang salah atau kosong. Isi "koreksi" hanya dengan kolom yang perlu diubah dan nilainya terlihat di hasil pencarian. Format penulis "Sari, D., & Putra, A."; "jenis" salah satu dari jurnal, buku, web; "vol" berformat "12(2), 45-58".\n- "tidak_ditemukan": tidak ada hasil dengan judul itu, atau Anda ragu itu karya yang sama. Jangan menebak.\n"bukti" adalah tautan hasil pencarian yang memuat judul sumber itu. "ringkas" ditulis ulang, hanya berisi hal yang terlihat di hasil pencarian. "catatan" satu kalimat singkat berbahasa Indonesia.\n\nJawab hanya dengan: <json>[{"id":1,"status":"cocok","bukti":"https://...","koreksi":{"tahun":"2021"},"ringkas":"","catatan":""}]</json>`,{webSearch:true});a=ambil(r.text)}
+  catch(e){if(!e.pesan)throw e;continue}
+  const ada=new Set((r.sources||[]).map(x=>norm(x.url)));
+  for(const s of q){const x=Array.isArray(a)&&a.find(y=>y?.id==s.id);delete s.usul;delete s.bukti;
+   if(!x){s.stat='ragu';s.catatan='Pemeriksaan tidak memberi hasil';continue}
+   s.catatan=String(x.catatan||'');
+   if(x.status==='tidak_ditemukan'){s.stat='tidak';continue}
+   if(!['cocok','berbeda'].includes(x.status)||!url(x.bukti)||!ada.has(norm(x.bukti))){s.stat='ragu';s.catatan='Tidak ada hasil pencarian yang membuktikannya';continue}
+   s.bukti=x.bukti;
+   const u={};for(const k in NAMA){const v=String(x.koreksi?.[k]??'').trim();if(v&&!(k==='jenis'?!JENIS.includes(v)||v===s.jenis:k==='url'?!url(v)||!ada.has(norm(v))||norm(v)===norm(s.url):sama(v,s[k])))u[k]=v}
+   const beda=Object.keys(u);
+   if(beda.length&&!s.web){s.stat='beda';s.usul=u}
+   else if(x.status==='berbeda'&&!beda.length){s.stat='ragu'}
+   else{if(beda.length){s.catatan='Dikoreksi: '+beda.map(k=>`${NAMA[k]} ${s[k]?`"${s[k]}" menjadi `:''}"${u[k]}"`).join('; ');Object.assign(s,u)}s.stat='ok';if(s.web&&x.ringkas)s.ringkas=String(x.ringkas)}
+  }
+  save();sources();kunci()}
+ return true};
+const hasilVerif=()=>{const c=k=>S.src.filter(s=>s.stat===k).length,n=S.src.length-c('ok');return `${c('ok')} dari ${S.src.length} sumber terverifikasi.${n?` ${n} lainnya perlu Anda periksa.`:''}`};
+const kerangka=async ada=>{
+ say('Menyusun kerangka…');
+ const h=ada?{bab:S.bab}:baca(S.f.sistem);
+ if(h.bab.length){
+  const c=h.bab.flatMap((b,i)=>b.sub.length?[]:[i]);
+  if(c.length){const r=await tanya(`Lengkapi subbab untuk makalah berbahasa Indonesia.\n\n${konteks()}\nTarget seluruh makalah: ${kata()} kata.\n\nSusunan wajib:\n${h.bab.map((b,i)=>`BAB ${i+1} ${b.judul}\n${b.sub.map(s=>'  - '+s.judul).join('\n')||'  (belum ada subbab)'}`).join('\n')}\n\nSumber:\n${daftar()}\n\nBuat 2 sampai 4 judul subbab yang spesifik terhadap topik, hanya untuk bab nomor ${c.map(i=>i+1).join(', ')}. Jangan mengubah bab lain. Tanpa nomor pada judul.\n\nJawab hanya dengan: <json>[{"bab":2,"sub":["..."]}]</json>`);
+   const a=ambil(r.text);for(const i of c){const x=Array.isArray(a)&&a.find(y=>+y?.bab===i+1);if(!x||!Array.isArray(x.sub)||!x.sub.length)throw gagal('Subbab dari AI tidak lengkap. Coba sekali lagi.');h.bab[i].sub=x.sub.map(y=>sub(String(y)))}}
+  if(!ada)pasang(h);save();semua();return}
+ const n=kata(),r=await tanya(`Susun kerangka makalah berbahasa Indonesia.\n\n${konteks()}\nTarget: ${n} kata.\n\nSumber yang tersedia:\n${daftar()}\n\nAturan: bab pertama "Pendahuluan" (Latar Belakang, Rumusan Masalah, Tujuan Penulisan). Bab terakhir "Penutup" (Kesimpulan, Saran). Di antaranya ${n<2500?'1 bab pembahasan':n<4500?'1 atau 2 bab':n<9000?'2 bab':'3 bab'} dengan total ${n<2500?'3':n<4500?'4 sampai 5':n<9000?'6 sampai 8':'9 sampai 13'} subbab yang spesifik terhadap topik dan berurutan logis. Judul tanpa nomor. Ikuti arahan pengguna bila berbeda.${S.f.sistem.trim()?`\n\nSistematika wajib dari pengguna; ikuti susunan dan urutannya persis, dan abaikan aturan bab di atas bila bertentangan (kata pengantar, daftar isi, dan daftar pustaka dibuat terpisah):\n${S.f.sistem}`:''}\n\nJawab hanya dengan: <json>[{"judul":"Pendahuluan","sub":["Latar Belakang"]}]</json>`);
+ const a=ambil(r.text);if(!Array.isArray(a)||!a.length||a.some(b=>!b?.judul||!Array.isArray(b.sub)||!b.sub.length))throw gagal('Kerangka dari AI tidak lengkap. Coba sekali lagi.');
+ S.bab=a.map(b=>({judul:String(b.judul),sub:b.sub.map(x=>sub(String(x)))}));S.tinjau=null;S.pengantar.isi='';delete S.pengantar.lama;save();semua()};
+const GAYA=()=>`Tulis dalam bahasa Indonesia baku sesuai EYD, setingkat ${S.f.jenjang}, seperti ditulis pelajar/mahasiswa yang benar-benar memahami topiknya:
+- Setiap paragraf membawa satu gagasan yang jelas, lalu dijelaskan dengan alasan, contoh konkret, atau hubungan sebab-akibat. Olah isi sumber dengan kalimat sendiri dan beri tanggapan: apa artinya bagi topik ini, di mana batasnya, atau di mana sumber saling berbeda.
+- Panjang kalimat dan paragraf bervariasi secara wajar. Awal kalimat dan awal paragraf tidak berpola sama.
+- Pakai kata yang lugas. Hindari pembuka dan sambungan klise seperti "Di era digital saat ini", "Tidak dapat dipungkiri", "Seiring perkembangan zaman", "Penting untuk dicatat", "bukan hanya..., melainkan juga...", serta "Selain itu" atau "Dengan demikian" yang berulang.
+- Jangan memaksakan rincian selalu tiga butir, jangan menutup setiap paragraf dengan kalimat rangkuman, dan jangan mengulang isi subbab lain.
+- Jangan mengarang pengalaman pribadi, wawancara, atau pengamatan penulis.
+
+ATURAN TETAP DARI PENGGUNA (wajib, didahulukan bila bertentangan dengan butir di atas):
+${S.f.aturan}
+
+${S.f.gayaku.trim()?`Tiru gaya bahasa contoh tulisan penulis berikut (pilihan kata, irama, tingkat keformalan), bukan isinya, dan perbaiki ejaannya:\n<contoh>\n${S.f.gayaku.slice(0,5000)}\n</contoh>\n`:''}Kutipan: pakai penanda seperti [S1] atau [S1; S3] di akhir kalimat yang didukung "Isi" sumber itu, sebelum titik. Penanda otomatis diubah menjadi sitasi APA 7 (Penulis, Tahun), jadi jangan menulis nama penulis atau tahun sendiri, dan jangan memakai penanda di luar daftar. Pakai [S1; S3] hanya bila kedua sumber mendukung gagasan yang sama. Jangan mengarang data, angka, kutipan, atau sumber; bila tidak ada sumber, tulis sebagai penjelasan umum tanpa angka spesifik.
+Format: paragraf dipisah baris baru; daftar bernomor "1. " atau butir "- " hanya bila wajar. Tanpa markdown lain dan tanpa tabel.`;
+const naskah=()=>S.bab.map((b,i)=>b.sub.filter(s=>s.isi).map(s=>`${i+1}.${b.sub.indexOf(s)+1} ${s.judul}\n${s.isi}`).join('\n\n')).filter(Boolean).join('\n\n').slice(-24000);
+const peta=()=>S.bab.map((b,i)=>`BAB ${i+1} ${b.judul}\n`+b.sub.map((s,j)=>`  ${i+1}.${j+1} ${s.judul}${s.poin?.length?` (wajib membahas: ${s.poin.join('; ')})`:''}`).join('\n')).join('\n');
+const jatah=()=>{const t=S.bab.length,w=S.bab.map((b,i)=>b.sub.map(()=>t>2&&(i===0||i===t-1)?.5:1)),z=w.flat().reduce((a,b)=>a+b,0);return (i,j)=>Math.round(kata()*w[i][j]/z/10)*10};
+const LB=/latar belakang/i;
+const khusus=l=>l.some(s=>LB.test(s.judul))?`\nLatar belakang: mulai dari persoalan umum, persempit ke kondisi yang spesifik, tunjukkan kesenjangan atau alasan topik ini penting, lalu antar ke fokus makalah. Setiap penjelasan utama yang penting didukung pandangan ahli dari daftar sumber.${S.f.draf.trim()?`\nPengguna sudah menyusun draf di bawah. Susun ulang dari awal dengan struktur kalimat yang diperbaiki dan mengalir. Pertahankan semua substansi utamanya, buang pengulangan, dan sisipkan sitasi yang relevan. Klaim draf yang tidak didukung sumber tetap ditulis tanpa sitasi. Panjangnya mengikuti substansi draf.\n<draf>\n${S.f.draf.slice(0,20000)}\n</draf>`:''}\n`:'';
+const gambar=()=>{const n=Date.now();if(n-tick>250){tick=n;paper()}};
+const tulisBab=async i=>{
+ const b=S.bab[i],q=jatah(),k=b.sub.map((s,j)=>j).filter(j=>!b.sub[j].isi.trim());if(!k.length)return;
+ const semuaK=k.length;while(k.length>1&&k.reduce((n,j)=>n+q(i,j),0)>1800)k.pop();
+ say(`Menulis Bab ${romawi(i+1)}: ${b.judul}…`);
+ const isiKan=t=>{const p=t.split(/^===\s*(\d+)\.(\d+).*$/m);for(let x=1;x<p.length;x+=3){const j=+p[x+1]-1;if(+p[x]===i+1&&k.includes(j))b.sub[j].isi=p[x+2].trim()}};
+ let r;
+ try{r=await tanya(`Anda menulis satu bagian makalah.\n\n${konteks()}\n\nKerangka:\n${peta()}\n\nSumber:\n${daftar()}\n\nNaskah yang sudah ada:\n${naskah()||'(belum ada)'}\n\nTulis subbab berikut untuk BAB ${i+1} ${b.judul}:\n${k.map(j=>`${i+1}.${j+1} ${b.sub[j].judul} (sekitar ${q(i,j)} kata)`).join('\n')}\n\n${GAYA()}\n${khusus(k.map(j=>b.sub[j]))}Rumusan masalah dan tujuan ditulis sebagai daftar bernomor yang saling sesuai. Kesimpulan menjawab rumusan masalah tanpa menambah data baru.\n\nAwali setiap subbab dengan baris penanda persis "=== nomor", misalnya "=== ${i+1}.${k[0]+1}", lalu isinya tanpa mengulang judul. Jangan menulis hal lain.`,{onText:({text})=>{isiKan(text);gambar()}})}
+ catch(e){let u=-1;for(const j of k)if(b.sub[j].isi)u=j;if(u>=0)b.sub[u].isi='';throw e}
+ isiKan(r.text);
+ if(r.truncated){const u=k.filter(j=>b.sub[j].isi).at(-1);if(u!=null)b.sub[u].isi='';save();if(k.length>1&&u!==k[0])return tulisBab(i);throw gagal('Tulisan terpotong. Kurangi jumlah halaman atau tambah subbab.')}
+ save();paper();if(k.length<semuaK&&k.every(j=>b.sub[j].isi.trim()))return tulisBab(i)};
+const pengantar=async()=>{say('Menulis kata pengantar…');const f=S.f;const r=await tanya(`Tulis kata pengantar makalah (3 paragraf, sekitar 150 kata) dalam bahasa Indonesia baku. Buka dengan syukur kepada Tuhan Yang Maha Esa. Judul: ${f.judul}. ${f.mk?`Untuk tugas: ${f.mk}. `:''}${f.dosen?`Ucapkan terima kasih kepada pengampu: ${f.dosen}. `:'Pengampu tidak disebut namanya. '}Pakai kata "penulis". Jangan menambah nama, tempat, atau tanggal. Jawab hanya isi paragrafnya, tanpa judul dan tanpa tanda tangan.`);S.pengantar.isi=r.text.trim();save();paper()};
+const kalimat=t=>t.replace(RE,'').split(/(?<=[.!?])\s+|\n+/).map(x=>x.trim()).filter(x=>x.split(/\s+/).length>6);
+const ukur=()=>{const d=dipakai(),o=[],c=new Map();for(const x of subs())for(const y of kalimat(x.isi)){const z=y.toLowerCase().replace(/[^\p{L}\p{N} ]/gu,'');c.set(z,(c.get(z)||0)+1)}
+ const u=[...c.values()].filter(n=>n>1).length,pj=subs().flatMap(x=>blok(x.isi)).filter(b=>b.k==='p'&&b.i[0].split(/\s+/).length>130).length,lb=subs().find(x=>LB.test(x.judul)&&x.isi);
+ o.push([d.length>0&&d.every(x=>!lama(x)),`${d.filter(x=>!lama(x)).length} dari ${d.length} sumber yang dikutip terbit ${batas()}–${TAHUN}`]);
+ o.push([d.length>0&&!belumPasti(),`${d.length-belumPasti()} dari ${d.length} sumber yang dikutip terverifikasi`]);
+ if(lb){const p=blok(lb.isi).filter(b=>b.k==='p').length,n=lb.isi.split('\n').filter(x=>/\[S\d/.test(kutipAda(x))).length;o.push([n>0,`${n} dari ${p} paragraf latar belakang memuat sitasi`])}
+ o.push([!u,u?`${u} kalimat muncul lebih dari sekali`:'Tidak ada kalimat yang sama persis berulang']);
+ o.push([!pj,pj?`${pj} paragraf lebih dari 130 kata`:'Tidak ada paragraf lebih dari 130 kata']);return o};
+const kutipAda=t=>t.replace(/S(\d+)/g,(m,i)=>S.src.some(s=>s.id==i)?m:'');
+const tinjauan=()=>{$('tinjau').innerHTML=!subs().some(s=>s.isi)?'<p class="note" style="margin:0 0 12px">Naskah belum ditulis. Hasil peninjauan akan tampil di sini.</p>':`<h2>Hasil hitungan naskah</h2><ul>${ukur().map(([ok,t])=>`<li><span class="st ${ok?'ok':'no'}">${ok?'Sesuai':'Periksa'}</span>: ${esc(t)}</li>`).join('')}</ul>`+(S.tinjau?`<h2>Catatan peninjau AI</h2><ul>${S.tinjau.map(x=>`<li>${esc(x)}</li>`).join('')||'<li>Tidak ada catatan.</li>'}</ul>`:'<p class="note" style="margin:0 0 12px">Belum ditinjau AI.</p>')};
+const tinjauNaskah=async()=>{const cat=[];let ubah=0;
+ for(let i=0;i<S.bab.length;i++){const b=S.bab[i];if(!b.sub.some(s=>s.isi.trim()))continue;
+  say(`Meninjau Bab ${romawi(i+1)}: ${b.judul}…`);
+  const r=await tanya(`Anda editor akademik. Tinjau BAB ${i+1} dari makalah berikut.\n\n${konteks()}\n\nAturan:\n${S.f.aturan}\nRentang tahun sumber: ${batas()}-${TAHUN}.\n\nSumber:\n${daftar()}\n\nBab lain (untuk mendeteksi pengulangan):\n${S.bab.map((x,y)=>y===i?'':x.sub.map((s,j)=>`${y+1}.${j+1} ${s.judul}\n${s.isi}`).join('\n')).join('\n').slice(0,20000)}\n\nBAB YANG DITINJAU:\n${b.sub.map((s,j)=>`${i+1}.${j+1} ${s.judul}\n${s.isi}`).join('\n\n')}\n\nPeriksa: (1) apakah tiap sitasi relevan dan benar didukung "Isi" sumbernya; (2) apakah kalimat dan paragraf mengalir dan saling terkait; (3) apakah ada pengulangan; (4) apakah paragraf ringkas tanpa kehilangan substansi; (5) apakah sitasi ada di akhir kalimat.\n\nTulis dulu 1 sampai 4 baris berawalan "CATATAN: " tentang temuan nyata dan perbaikannya, dengan nomor subbab. Lalu, hanya untuk subbab yang memang perlu diperbaiki, tulis baris "=== nomor" (contoh "=== ${i+1}.1") diikuti isi lengkap subbab hasil perbaikan. Pertahankan substansi, panjang yang sebanding, format daftar, dan penanda [S1]; hapus penanda yang tidak didukung sumber. Jangan menambah fakta baru. Jangan menulis hal lain.`);
+  const p=r.text.split(/^===\s*(\d+)\.(\d+).*$/m);
+  for(const l of p[0].split('\n')){const m=/^\W*CATATAN\W*\s*(.+)/i.exec(l);if(m)cat.push(`Bab ${romawi(i+1)}: ${kutip(m[1])}`)}
+  for(let x=1;x<p.length;x+=3){const s=+p[x]===i+1&&b.sub[+p[x+1]-1],t=(p[x+2]||'').trim();if(r.truncated&&x+3>=p.length)break;if(!s||t.length<s.isi.length*.5||t===s.isi)continue;s.lama=s.isi;s.isi=t;ubah++}
+  S.tinjau=[...cat];save();paper();tinjauan();kunci()}
+ return ubah};
+const tulisSemua=async()=>{await verifikasi();if(S.bab.some(b=>!b.sub.length))await kerangka(true);for(let i=0;i<S.bab.length;i++)await tulisBab(i);if(!S.pengantar.isi.trim())await pengantar();if(!S.tinjau&&subs().every(s=>s.isi.trim()))await tinjauNaskah();const e=subs().filter(s=>!s.isi.trim()).length;return e?`${e} bagian masih kosong. Tekan "Tulis bagian yang kosong" untuk melanjutkan.`:'Naskah selesai dan sudah ditinjau. Baca ulang, periksa sumbernya, lalu unduh.'+(S.src.length?'':' Belum ada sumber, jadi Daftar Pustaka kosong; tambahkan di tab Sumber.')+ingat()};
+const ulang=k=>kerja(async()=>{
+ const s=cari(k),lama=s.isi;
+ try{
+  if(k==='p')await pengantar();
+  else{const [i,j]=k.split('.').map(Number);s.isi='';say(`Menulis ${i+1}.${j+1} ${s.judul}…`);
+  const r=await tanya(`Tulis satu subbab makalah: ${i+1}.${j+1} ${s.judul} (sekitar ${jatah()(i,j)} kata).\n\n${konteks()}\n\nKerangka:\n${peta()}\n\nSumber:\n${daftar()}\n\nBagian lain:\n${naskah()||'(belum ada)'}\n\n${lama?`Versi lama yang harus diperbaiki, dengan sudut dan susunan yang lebih baik:\n${lama}\n\n`:''}${GAYA()}\n${khusus([s])}Jawab hanya isi subbab, tanpa judul.`,{onText:({text})=>{s.isi=text;gambar()}});
+  if(r.truncated)throw gagal('Tulisan terpotong. Coba lagi.');s.isi=r.text.trim()}
+  if(lama)s.lama=lama;
+ }catch(e){s.isi=lama;throw e}
+ return 'Bagian selesai ditulis.'});
+
+/* --- Word --- */
+const skrip={},muat=src=>skrip[src]??=new Promise((y,n)=>{const e=document.createElement('script');e.src=src;e.onload=y;e.onerror=()=>{delete skrip[src];n(new Error(src))};document.head.append(e)});
+const muatDocx=async()=>{await muat('vendor/docx.js');return window.docx};
+const buatPDF=async()=>{await Promise.all([muat('vendor/jspdf.js'),muat('pdf.js')]);const f=S.f,m=(k,d)=>{const x=parseFloat(String(f[k]).replace(',','.'));return x>=1&&x<=6?x:d};
+ return window.buatPdf({judul:f.judul,font:f.font,ukuran:+f.ukuran,spasi:+f.spasi,kota:f.kota,tahun:f.tahun,margin:{top:m('mAtas',4),bottom:m('mBawah',3),left:m('mKiri',4),right:m('mKanan',3)},sampul:sampul(),logo:S.logo,pengantar:blok(S.pengantar.isi),
+ bab:S.bab.map((b,i)=>({judul:`BAB ${romawi(i+1)} ${b.judul.toUpperCase()}`,sub:b.sub.map((s,j)=>({judul:`${no(i,j)} ${s.judul}`,blok:blok(s.isi)}))})),nyata:f.nyata==='ya'?NYATA:'',pustaka:dipakai().map(s=>({runs:[...apa(s),[s.url||'',0]],url:url(s.url)}))})};
+const buatWord=async()=>{
+ const D=await muatDocx(),f=S.f,cm=x=>Math.round(x*567),mg=(k,d)=>{const x=parseFloat(String(f[k]).replace(',','.'));return cm(x>=1&&x<=6?x:d)},M={top:mg('mAtas',4),bottom:mg('mBawah',3),left:mg('mKiri',4),right:mg('mKanan',3)},L=Math.round(240*f.spasi),U=2*f.ukuran,C=D.AlignmentType.CENTER,J=D.AlignmentType.JUSTIFIED;let inst=0;
+ const P=(t,o={})=>new D.Paragraph({children:[new D.TextRun({text:t,bold:o.bold,size:o.size,underline:o.u?{}:undefined})],alignment:o.a??J,spacing:{line:o.line??L,before:o.b??0,after:o.z??0},indent:o.ind,numbering:o.num});
+ const B=t=>blok(t).flatMap(b=>{if(b.k==='p')return [P(b.i[0],{ind:{firstLine:cm(1.27)}})];const n=++inst;return b.i.map(x=>P(x,{num:{reference:b.k,level:0,instance:n}}))});
+ const H1=(t,brk)=>new D.Paragraph({text:t,heading:D.HeadingLevel.HEADING_1,pageBreakBefore:brk});
+ const dp=dipakai();
+ const page=n=>({size:{width:11906,height:16838},margin:M,pageNumbers:n});
+ const kaki=()=>({default:new D.Footer({children:[new D.Paragraph({alignment:C,children:[new D.TextRun({children:[D.PageNumber.CURRENT]})]})]})});
+ const c=sampul(),isiLogo=S.logo?170*15:0,lebar=11906-M.left-M.right;
+ const baris=Math.ceil(f.judul.length*190/lebar)*1.17+Math.ceil((c.tugas||'').length*115/lebar)+(c.dosen?1:0)+1+c.org.reduce((n,o)=>n+(o.nim?2:1),0)+c.bawah.length;
+ const sela=Math.max(120,Math.round((16838-M.top-M.bottom-isiLogo-baris*L*1.17-900)/3));
+ const cover=[P(f.judul.toUpperCase(),{a:C,bold:true,size:U+4})];
+ for(const x of [c.tugas,c.dosen])if(x)cover.push(P(x,{a:C}));
+ if(S.logo){const q=170/Math.max(S.logo.w,S.logo.h);cover.push(new D.Paragraph({alignment:C,spacing:{before:sela,after:0},children:[new D.ImageRun({type:'png',data:Uint8Array.from(atob(S.logo.d.split(',')[1]),c=>c.charCodeAt(0)),transformation:{width:Math.round(S.logo.w*q),height:Math.round(S.logo.h*q)}})]}))}
+ if(c.org.length){cover.push(P('Disusun Oleh:',{a:C,b:S.logo?sela:sela*2}));for(const o of c.org){cover.push(P(o.nama.toUpperCase(),{a:C,bold:true,u:1}));if(o.nim)cover.push(P(c.nim+o.nim,{a:C}))}}
+ c.bawah.forEach((x,i)=>cover.push(P(x.toUpperCase(),{a:C,bold:true,b:i?0:S.logo||c.org.length?sela:sela*2})));
+ const depan=[H1('KATA PENGANTAR'),...B(S.pengantar.isi)];
+ if(S.pengantar.isi&&f.kota)depan.push(P(`${f.kota}, ${f.tahun}`,{a:D.AlignmentType.RIGHT,b:360}),P('Penulis',{a:D.AlignmentType.RIGHT}));
+ /* tab bawaan pustaka melewati margin; pasang tepat di lebar teks */
+ class Isi extends D.TableOfContents{getTabStopsForLevel(){return [{type:D.TabStopType.RIGHT,position:11906-M.left-M.right,leader:D.LeaderType.DOT}]}}
+ const entri=S.pengantar.isi?[{title:'KATA PENGANTAR',level:1,page:'i'}]:[];let hal=1;
+ S.bab.forEach((b,i)=>{let w=60;entri.push({title:`BAB ${romawi(i+1)} ${b.judul.toUpperCase()}`,level:1,page:hal});b.sub.forEach((s,j)=>{entri.push({title:`${no(i,j)} ${s.judul}`,level:2,page:hal+Math.floor(w/300)});w+=(s.isi.match(/\S+/g)||[]).length+20});hal+=Math.ceil(w/300)});
+ if(dp.length)entri.push({title:'DAFTAR PUSTAKA',level:1,page:hal});if(f.nyata==='ya')entri.push({title:'PERNYATAAN PENGGUNAAN AI',level:1,page:hal+(dp.length?1:0)});
+ depan.push(new D.Paragraph({pageBreakBefore:true,alignment:C,spacing:{after:240},children:[new D.TextRun({text:'DAFTAR ISI',bold:true,size:U+4})]}),new Isi('Daftar Isi',{hyperlink:true,headingStyleRange:'1-2',cachedEntries:entri}));
+ const badan=S.bab.flatMap((b,i)=>[H1(`BAB ${romawi(i+1)} ${b.judul.toUpperCase()}`,i>0),...b.sub.flatMap((s,j)=>[new D.Paragraph({text:`${no(i,j)} ${s.judul}`,heading:D.HeadingLevel.HEADING_2}),...B(s.isi)])]);
+ if(dp.length){badan.push(H1('DAFTAR PUSTAKA',true));for(const s of dp)badan.push(new D.Paragraph({spacing:{line:276,after:160},indent:{left:cm(1.27),hanging:cm(1.27)},children:[...apa(s).map(([text,i])=>new D.TextRun({text,italics:!!i})),url(s.url)?new D.ExternalHyperlink({link:s.url,children:[new D.TextRun(s.url)]}):new D.TextRun(s.url||'')]}))}
+ if(f.nyata==='ya')badan.push(H1('PERNYATAAN PENGGUNAAN AI',true),...B(NYATA));
+ const lv=(format,text)=>[{level:0,format,text,alignment:D.AlignmentType.LEFT,style:{paragraph:{indent:{left:cm(1.27),hanging:cm(.63)}}}}],font=f.font;
+ const h=(size,al,b,z)=>({run:{font,size,bold:true,color:'000000'},paragraph:{alignment:al,keepNext:true,spacing:{before:b,after:z,line:L}}});
+ const doc=new D.Document({title:f.judul,features:{updateFields:true},styles:{default:{document:{run:{font,size:U}},heading1:h(U+4,C,0,240),heading2:h(U,D.AlignmentType.LEFT,240,60)},paragraphStyles:[{id:'TOC1',name:'toc 1',basedOn:'Normal',paragraph:{spacing:{line:L},tabStops:[]}},{id:'TOC2',name:'toc 2',basedOn:'Normal',paragraph:{spacing:{line:L},indent:{left:cm(.75)}}}]},numbering:{config:[{reference:'ul',levels:lv(D.LevelFormat.BULLET,'•')},{reference:'ol',levels:lv(D.LevelFormat.DECIMAL,'%1.')}]},
+ sections:[{properties:{page:page()},children:cover},{properties:{page:page({start:1,formatType:D.NumberFormat.LOWER_ROMAN})},footers:kaki(),children:depan},{properties:{page:page({start:1,formatType:D.NumberFormat.DECIMAL})},footers:kaki(),children:badan}]});
+ return D.Packer.toBlob(doc)};
+
+/* --- peristiwa --- */
+const yakin=(b,t,fn)=>{if(armed===b){armed=null;b.textContent=b.dataset.t;fn();return}armed=b;b.dataset.t=b.textContent;b.textContent=t;setTimeout(()=>{if(armed===b){armed=null;b.textContent=b.dataset.t}},4000)};
+const adaIsi=()=>subs().some(s=>s.isi.trim());
+const jaga=(b,fn)=>adaIsi()?yakin(b,'Naskah lama diganti. Klik lagi',fn):fn();
+for(const k of F)$(k).addEventListener('input',e=>{S.f[k]=e.target.value;save();if(k==='nomor')outline();if(k==='jenjang')label();if(k==='rentang')sources();if(!busy)paper()});
+const contoh=['Pemanfaatan kecerdasan buatan dalam pembelajaran','Pengelolaan sampah plastik di perkotaan','Peran UMKM dalam perekonomian Indonesia'];
+$('chips').innerHTML=contoh.map(c=>`<button>${c}</button>`).join('');
+$('chips').onclick=e=>{if(e.target.matches('button')){S.f.judul=$('judul').value=e.target.textContent;save();paper()}};
+const umum='BAB I PENDAHULUAN\n1.1 Latar Belakang\n1.2 Rumusan Masalah\n1.3 Tujuan Penulisan\n1.4 Manfaat Penulisan\nBAB II PEMBAHASAN\nBAB III PENUTUP\n3.1 Kesimpulan\n3.2 Saran';
+const POLA={'3 bab':umum,'4 bab dengan kajian teori':umum.replace('BAB II PEMBAHASAN','BAB II KAJIAN TEORI\nBAB III PEMBAHASAN').replace('BAB III PENUTUP\n3.1','BAB IV PENUTUP\n4.1').replace('3.2 Saran','4.2 Saran')};
+$('pola').innerHTML=Object.keys(POLA).map(k=>`<button>${k}</button>`).join('');
+$('pola').onclick=e=>{const k=POLA[e.target.textContent];if(!k)return;const g=()=>{S.f.sistem=$('sistem').value=k;save()};S.f.sistem.trim()&&!Object.values(POLA).includes(S.f.sistem)?yakin(e.target,'Ganti isian? Klik lagi',g):g()};
+$('terap').onclick=e=>{const h=baca(S.f.sistem);if(!h.bab.length){$('hasilsis').textContent=S.f.sistem.trim()?'Baris bab belum dikenali. Awali tiap bab dengan "BAB I", "BAB II", dan seterusnya.':'Tempelkan dulu sistematikanya.';return}
+ jaga(e.currentTarget,()=>{pasang(h);save();semua();say('');const c=h.bab.filter(b=>!b.sub.length).length,l=h.lewat.filter(x=>!/^(kata pengantar|daftar (isi|pustaka)|cover|sampul|halaman|referensi)/i.test(x));
+ $('hasilsis').textContent=`${h.bab.length} bab dan ${subs().length} subbab diterapkan.${c?` ${c} bab belum punya subbab; AI melengkapinya saat makalah dibuat.`:''}${l.length?` Belum didukung dan perlu ditambah di Word: ${l.join(', ')}.`:''}`})};
+for(const x of ['data','kerangka','sumber','tinjauan'])$('t-'+x).onclick=()=>{if(x==='tinjauan')tinjauan();tab(x);save()};
+$('stop').onclick=()=>busy?.abort();
+const mulai=async()=>{const n=S.src.length?-1:await cariSumber();await verifikasi();if(n>0&&boleh().length<6&&await cariSumber(true))await verifikasi();await kerangka();return n===false?' Pencarian web tidak tersedia, jadi tambahkan sumber sendiri di tab Sumber.':''};
+$('auto').onclick=e=>jaga(e.currentTarget,()=>kerja(async()=>{await mulai();return tulisSemua()}));
+$('susun').onclick=e=>jaga(e.currentTarget,()=>kerja(async()=>{const x=await mulai();S.tab='kerangka';return 'Kerangka siap. Ubah seperlunya, lalu tulis isinya.'+x}));
+$('tulis').onclick=()=>kerja(tulisSemua);
+$('cari').onclick=()=>kerja(async()=>{const n=await cariSumber();if(n)await verifikasi();if(n>0&&boleh().length<6&&await cariSumber(true))await verifikasi();return n===false?'Pencarian web tidak tersedia di akun atau tampilan ini. Tambahkan sumber sendiri.':n?`${n} sumber ditambahkan. `+hasilVerif():'Tidak ada sumber baru yang ditemukan.'});
+$('btinjau').onclick=()=>{if(!adaIsi()){say('Naskah masih kosong. Buat isinya dulu.',1);return}kerja(async()=>{const n=await tinjauNaskah();S.tab='tinjauan';return n?`${n} subbab diperbaiki setelah ditinjau.`:'Peninjauan selesai, tidak ada subbab yang diubah.'})};
+$('bawaan').onclick=()=>{S.f.aturan=$('aturan').value=ATURAN;S.f.rentang=$('rentang').value='10';save();sources();paper()};
+$('verif').onclick=()=>{if(!S.src.some(s=>s.judul)){say('Belum ada sumber berjudul untuk diperiksa.',1);return}kerja(async()=>{const b=S.src.filter(s=>s.judul&&s.stat!=='ok');if(!b.length)return hasilVerif();return await verifikasi(b)?hasilVerif():'Pencarian web tidak tersedia, jadi verifikasi tidak bisa dijalankan.'})};
+$('baru').onclick=e=>yakin(e.currentTarget,'Hapus naskah ini? Klik lagi',()=>{const {f,logo}=S;dispatchEvent(new Event('makalah-baru'));S=awal();S.logo=logo;for(const k of F)if(!['judul','arahan','draf','sistem'].includes(k))S.f[k]=f[k];edit=null;$('logo').value='';save();semua();say('')});
+$('tbab').onclick=()=>{S.bab.splice(Math.max(0,S.bab.length-1),0,{judul:'Bab baru',sub:[sub('Subbab baru')]});save();outline();paper()};
+$('outline').oninput=e=>{const d=e.target.dataset,b=S.bab[d.b];(d.s==null?b:b.sub[d.s]).judul=e.target.value;save();paper()};
+$('outline').onclick=e=>{const t=e.target.closest('[data-o]');if(!t)return;const {o,i,j}=t.dataset,a=j==null?S.bab:S.bab[i].sub,n=+(j??i);edit=null;
+ const jadi=()=>{save();outline();paper()};
+ if(o==='tambah'){S.bab[i].sub.push(sub('Subbab baru'));jadi()}
+ else if(o==='naik'){[a[n-1],a[n]]=[a[n],a[n-1]];jadi()}
+ else{const x=a[n],isi=j==null?x.sub.some(s=>s.isi):x.isi;isi?yakin(t,'Yakin?',()=>{a.splice(n,1);jadi()}):(a.splice(n,1),jadi());if(armed===t)t.style.width='76px'}};
+$('tsum').onclick=()=>{buka=S.nid;S.src.push({id:S.nid++,penulis:'',kutip:'',tahun:'',judul:'',jenis:'jurnal',penerbit:'',vol:'',url:'',ringkas:''});save();sources();$('x'+buka+'penulis').focus()};
+$('sources').oninput=e=>{const s=S.src.find(x=>x.id==e.target.closest('details').dataset.id);s[e.target.dataset.f]=e.target.value;if(e.target.dataset.f!=='ringkas')for(const k of ['stat','usul','bukti','catatan','pakai'])delete s[k];save();paper()};
+$('sources').onclick=e=>{const {usul,pakai}=e.target.dataset;if(usul||pakai){const s=S.src.find(x=>x.id==(usul||pakai));if(usul){Object.assign(s,s.usul);delete s.usul;s.stat='ok';s.catatan='Dikoreksi sesuai hasil pencarian'}else s.pakai=1;buka=s.id;save();sources();paper();return}const d=e.target.dataset.del;if(d)yakin(e.target,'Klik lagi untuk menghapus',()=>{S.src=S.src.filter(s=>s.id!=d);save();sources();paper()})};
+$('paper').onclick=e=>{const t=e.target.closest('[data-a]');if(!t||busy)return;const {a,k}=t.dataset;
+ if(a==='ulang')return ulang(k);
+ if(a==='edit'){edit=k;const s=cari(k);if(s.isi)s.lama=s.isi}else if(a==='selesai'){const s=cari(edit);if(s.lama===s.isi)delete s.lama;edit=null;sources()}else{const s=cari(k);[s.isi,s.lama]=[s.lama,s.isi]}
+ save();paper();$('edit')?.focus()};
+$('paper').oninput=e=>{if(e.target.id==='edit'){cari(edit).isi=e.target.value;save()}};
+$('logo').onchange=async e=>{const x=e.target.files[0];if(!x)return;try{const b=await createImageBitmap(x),q=Math.min(1,400/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=Math.max(1,b.width*q);c.height=Math.max(1,b.height*q);c.getContext('2d').drawImage(b,0,0,c.width,c.height);S.logo={d:c.toDataURL('image/png'),w:c.width,h:c.height};save();$('hapuslogo').hidden=false;paper()}catch{say('Gambar logo tidak bisa dibaca. Pakai PNG atau JPG.',1)}};
+$('hapuslogo').onclick=()=>{S.logo=null;$('logo').value='';$('hapuslogo').hidden=true;save();paper()};
+const unduh=async(jenis,buat,ext,pesanJadi)=>{if(!adaIsi()){say('Naskah masih kosong. Buat isinya dulu.',1);return}
+ const t=[$('unduh'),$('unduhpdf')];t.forEach(b=>b.disabled=true);say(`Menyiapkan file ${jenis}…`);
+ try{const data=await buat();await siapD;if(!dl)throw gagal('Unduhan tidak tersedia di tampilan ini. Muat ulang halaman lalu coba lagi.');
+ await dl.save({filename:'Makalah - '+(S.f.judul.replace(/[\\/:*?"<>|\n]+/g,' ').trim().slice(0,80)||'tanpa judul')+ext,data});say(pesanJadi+ingat())}
+ catch(e){console.warn(e);say(e?.pesan||`File belum tersimpan. Tekan Unduh ${jenis} untuk mencoba lagi.`,1)}
+ t.forEach(b=>b.disabled=false)};
+$('unduh').onclick=()=>unduh('Word',buatWord,'.docx','File Word tersimpan. Saat Word bertanya soal memperbarui field, pilih Ya agar nomor halaman Daftar Isi tepat.');
+$('unduhpdf').onclick=()=>unduh('PDF',buatPDF,'.pdf','File PDF tersimpan.');
+const start=d=>{let x=d?.S;if(!x)try{x=JSON.parse(localStorage.getItem(KEY))}catch{}
+ if(x?.f&&x.bab){const a=awal(),lm=!x.f.hal;S={...a,...x,f:{...a.f,...x.f}};if(lm){S.f.hal=String(Math.round((+x.f.panjang||3200)/300));for(const k of ['prodi','kampus','kota'])S.f[k]||=a.f[k];}
+ if(S.logo?.w===342&&S.logo.h===345&&S.logo.d.length===53478)S.logo=null;/* logo contoh dari versi lama */}semua()};
+start();
+}
+</script></body></html>
